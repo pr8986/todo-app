@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html xmlns="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link th:href="@{/css/output.css}" rel="stylesheet">
+    <title>Todo</title>
+</head>
+<body class="bg-gray-100 min-h-screen p-8">
+
+    <!-- Main Container -->
+    <div class="max-w-4xl mx-auto">
+
+        <!-- Heading -->
+        <h1 class="text-5xl font-bold text-center text-blue-600 mb-10">
+            Todo Application
+        </h1>
+
+        <!-- Add Task Card -->
+        <div class="bg-white shadow-lg rounded-2xl p-6 mb-8">
+
+            <form
+                th:action="@{/add}"
+                th:object="${todo}"
+                method="post"
+
+                class="flex flex-col md:flex-row gap-4">
+
+                <!-- Task Input -->
+                <input
+                    type="text"
+
+                    th:field="*{title}"
+
+                    placeholder="Enter Task"
+
+                    class="flex-1 border border-gray-300 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-400">
+
+                <!-- Status Dropdown -->
+                <select
+                    th:field="*{status}"
+
+                    class="border border-gray-300 rounded-xl p-3 focus:outline-none focus:ring-2 focus:ring-blue-400">
+
+                    <option
+                        th:each="status : ${statuses}"
+
+                        th:value="${status}"
+
+                        th:text="${status}">
+                    </option>
+
+                </select>
+
+                <!-- Add Button -->
+                <button
+                    type="submit"
+
+                    class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-xl transition">
+
+                    Add Task
+
+                </button>
+
+            </form>
+
+        </div>
+
+        <!-- Filter -->
+        <div class="flex justify-between items-center mb-6">
+
+            <h2 class="text-2xl font-semibold text-gray-700">
+                Tasks
+            </h2>
+
+            <form method="get" th:action="@{/}">
+
+                <select
+                    name="filter"
+
+                    onchange="this.form.submit()"
+
+                    class="border border-gray-300 rounded-xl p-3 bg-white shadow-sm">
+
+                    <option
+                        value="ALL"
+
+                        th:selected="${filter == 'ALL'}">
+
+                        All
+
+                    </option>
+
+                    <option
+                        value="PENDING"
+
+                        th:selected="${filter == 'PENDING'}">
+
+                        Pending
+
+                    </option>
+
+                    <option
+                        value="COMPLETED"
+
+                        th:selected="${filter == 'COMPLETED'}">
+
+                        Completed
+
+                    </option>
+
+                    <option
+                        value="IN_PROGRESS"
+
+                        th:selected="${filter == 'IN_PROGRESS'}">
+
+                        In Progress
+
+                    </option>
+
+                </select>
+
+            </form>
+
+        </div>
+
+        <!-- Todo List -->
+        <div class="space-y-5">
+
+            <div
+                th:each="todo : ${todos}"
+
+                class="bg-white shadow-md rounded-2xl p-5 flex flex-col gap-4">
+
+                <!-- Title -->
+                <div>
+
+                    <!-- Normal View -->
+                    <div
+                        th:if="${editId != todo.id}"
+
+                        class="flex justify-between items-center">
+
+                        <div>
+
+                            <h3
+                                class="text-2xl font-semibold text-gray-800"
+
+                                th:text="${todo.title}">
+                            </h3>
+
+                            <p
+                                class="text-sm text-gray-500 mt-1"
+
+                                th:text="${todo.status}">
+                            </p>
+
+                        </div>
+
+                        <a
+                            th:href="@{/(editId=${todo.id})}"
+
+                            class="bg-yellow-400 hover:bg-yellow-500 text-white px-4 py-2 rounded-lg">
+
+                            Edit
+
+                        </a>
+
+                    </div>
+
+                    <!-- Edit Form -->
+                    <div th:if="${editId == todo.id}">
+
+                        <form
+                            th:action="@{/update-title/{id}(id=${todo.id})}"
+
+                            method="post"
+
+                            class="flex gap-3">
+
+                            <input
+                                type="text"
+
+                                name="title"
+
+                                th:value="${todo.title}"
+
+                                class="flex-1 border border-gray-300 rounded-xl p-3">
+
+                            <button
+                                type="submit"
+
+                                class="bg-green-500 hover:bg-green-600 text-white px-5 py-3 rounded-xl">
+
+                                Save
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </div>
+
+                <!-- Status Update + Delete -->
+                <div class="flex flex-col md:flex-row gap-4 justify-between">
+
+                    <!-- Status Form -->
+                    <form
+                        th:action="@{/update-status/{id}(id=${todo.id})}"
+
+                        method="post"
+
+                        class="flex gap-3">
+
+                        <select
+                            name="status"
+
+                            class="border border-gray-300 rounded-xl p-3">
+
+                            <option
+                                th:each="status : ${statuses}"
+
+                                th:value="${status}"
+
+                                th:text="${status}"
+
+                                th:selected="${status == todo.status}">
+                            </option>
+
+                        </select>
+
+                        <button
+                            type="submit"
+
+                            class="bg-indigo-500 hover:bg-indigo-600 text-white px-5 py-3 rounded-xl">
+
+                            Update
+
+                        </button>
+
+                    </form>
+
+                    <!-- Delete Button -->
+                    <a
+                        th:href="@{/delete/{id}(id=${todo.id})}"
+
+                        class="bg-red-500 hover:bg-red-600 text-white px-5 py-3 rounded-xl text-center">
+
+                        Delete
+
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Pagination -->
+        <div class="flex justify-center items-center gap-5 mt-10">
+
+            <!-- Previous -->
+            <a
+                th:if="${!todoPage.first}"
+
+                th:href="@{/(
+                    page=${currentPage - 1},
+                    filter=${filter}
+                )}"
+
+                class="bg-gray-800 hover:bg-black text-white px-5 py-3 rounded-xl">
+
+                Previous
+
+            </a>
+
+            <!-- Page Number -->
+            <span class="text-xl font-semibold text-gray-700">
+
+                Page [[${currentPage + 1}]]
+
+            </span>
+
+            <!-- Next -->
+            <a
+                th:if="${!todoPage.last}"
+
+                th:href="@{/(
+                    page=${currentPage + 1},
+                    filter=${filter}
+                )}"
+
+                class="bg-gray-800 hover:bg-black text-white px-5 py-3 rounded-xl">
+
+                Next
+
+            </a>
+
+        </div>
+
+    </div>
+
+</body>
+</html>
